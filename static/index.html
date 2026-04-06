@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>IoT Dashboard</title>
+<style>
+body { font-family: Arial, sans-serif; background: #f4f4f9; margin: 0; padding: 20px; }
+h1 { text-align: center; color: #333; }
+section { background: #fff; padding: 20px; margin: 20px auto; border-radius: 8px; max-width: 600px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+th, td { padding: 8px; text-align: left; border-bottom: 1px solid #ddd; }
+th { background-color: #f0f0f0; }
+</style>
+</head>
+<body>
+<h1>IoT Dashboard</h1>
+
+<section>
+<h2>Latest Data</h2>
+<table id="latest-table">
+<thead>
+<tr><th>Device</th><th>Temperature</th><th>Humidity</th><th>Timestamp</th></tr>
+</thead>
+<tbody></tbody>
+</table>
+</section>
+
+<section>
+<h2>Average Temperature</h2>
+<p id="avg-temp">Loading...</p>
+</section>
+
+<section>
+<h2>Maximum Humidity</h2>
+<p id="max-hum">Loading...</p>
+</section>
+
+<script>
+async function fetchLatest() {
+    const res = await fetch("/latest");
+    const data = await res.json();
+    const tbody = document.querySelector("#latest-table tbody");
+    tbody.innerHTML = "";
+    data.forEach(d => {
+        const row = `<tr>
+        <td>${d.device_id}</td>
+        <td>${d.temperature}</td>
+        <td>${d.humidity}</td>
+        <td>${d.timestamp}</td>
+        </tr>`;
+        tbody.innerHTML += row;
+    });
+}
+
+async function fetchAvgTemp() {
+    const res = await fetch("/average-temperature");
+    const data = await res.json();
+    document.getElementById("avg-temp").innerText = data[0]?.avg_temperature || "N/A";
+}
+
+async function fetchMaxHum() {
+    const res = await fetch("/max-humidity");
+    const data = await res.json();
+    document.getElementById("max-hum").innerText = data[0]?.max_humidity || "N/A";
+}
+
+function refreshDashboard() {
+    fetchLatest();
+    fetchAvgTemp();
+    fetchMaxHum();
+}
+
+// Initial load
+refreshDashboard();
+// Refresh every 5 seconds
+setInterval(refreshDashboard, 5000);
+</script>
+</body>
+</html>
